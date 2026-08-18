@@ -1,0 +1,2 @@
+rootProject.name = 'pacmanDinamico'
+include 'core', 'lwjgl3'

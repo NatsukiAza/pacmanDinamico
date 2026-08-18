@@ -1,0 +1,46 @@
+plugins {
+    id 'application'
+}
+
+sourceSets.main.resources.srcDirs += [rootProject.file('assets').path]
+application.mainClass = 'com.circostudio.pacman.lwjgl3.Lwjgl3Launcher'
+application.applicationName = appName
+eclipse.project.name = appName + '-lwjgl3'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
+
+run {
+    workingDir = rootProject.file('assets').path
+    jvmArgs += '--enable-native-access=ALL-UNNAMED'
+    if (os.contains('mac')) {
+        jvmArgs += '-XstartOnFirstThread'
+    }
+}
+
+jar {
+    archiveFileName.set("${appName}-${projectVersion}.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    exclude('META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
+    manifest {
+        attributes 'Main-Class': application.mainClass,
+                'Enable-Native-Access': 'ALL-UNNAMED',
+                'Multi-Release': 'true'
+    }
+}
+
+tasks.register('dist') {
+    dependsOn 'jar'
+}
